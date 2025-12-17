@@ -8,7 +8,7 @@ CREATE TABLE user (
 CREATE TABLE restaurant (
     res_id INT PRIMARY KEY AUTO_INCREMENT,
     res_name VARCHAR(255),
-    Image VARCHAR(255),   
+    Image VARCHAR(255),
     `desc` VARCHAR(500)
 );
 
@@ -41,6 +41,7 @@ CREATE TABLE `order` (
     amount INT,
     code VARCHAR(255),
     arr_sub_id VARCHAR(255),
+    PRIMARY KEY (user_id, food_id),
     FOREIGN KEY (user_id) REFERENCES user(user_id),
     FOREIGN KEY (food_id) REFERENCES food(food_id)
 );
@@ -49,6 +50,7 @@ CREATE TABLE like_res (
     user_id INT,
     res_id INT,
     date_like DATETIME,
+    PRIMARY KEY (user_id, res_id),
     FOREIGN KEY (user_id) REFERENCES user(user_id),
     FOREIGN KEY (res_id) REFERENCES restaurant(res_id)
 );
@@ -58,42 +60,10 @@ CREATE TABLE rate_res (
     res_id INT,
     amount INT,
     date_rate DATETIME,
+    PRIMARY KEY (user_id, res_id),
     FOREIGN KEY (user_id) REFERENCES user(user_id),
     FOREIGN KEY (res_id) REFERENCES restaurant(res_id)
+   
 );
 
-
---Câu 1:Tìm 5 người đã like nhà hàng nhiều nhất.
-SELECT u.user_id, u.full_name, COUNT(*) AS total_likes
-FROM like_res lr
-JOIN user u ON lr.user_id = u.user_id
-GROUP BY lr.user_id
-ORDER BY total_likes DESC
-LIMIT 5;
-
---Câu 2:Tìm 2 nhà hàng có lượt like nhiều nhất.
-SELECT r.res_id, r.res_name, COUNT(*) AS total_likes
-FROM like_res lr
-JOIN restaurant r ON lr.res_id = r.res_id
-GROUP BY lr.res_id
-ORDER BY total_likes DESC
-LIMIT 2;
-
---Câu 3:Tìm người đã đặt hàng nhiều nhất.
-SELECT u.user_id, u.full_name, SUM(o.amount) AS total_amount
-FROM `order` o
-JOIN user u ON o.user_id = u.user_id
-GROUP BY o.user_id
-ORDER BY total_amount DESC
-LIMIT 1;
-
--- Câu 3:Tìm người dùng không hoạt động trong hệ thống(không đặt hàng, không like, không đánh giá nhà hàng).
-SELECT u.user_id, u.full_name
-FROM user u
-LEFT JOIN `order` o ON u.user_id = o.user_id
-LEFT JOIN like_res l ON u.user_id = l.user_id
-LEFT JOIN rate_res r ON u.user_id = r.user_id
-WHERE o.user_id IS NULL
-  AND l.user_id IS NULL
-  AND r.user_id IS NULL;
 
